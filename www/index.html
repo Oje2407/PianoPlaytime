@@ -486,7 +486,9 @@ function show(t){
 }
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
 
-const LEVELS=[{k:'Starter',need:'2.6',unit:2},{k:'Easy',need:'3.5',unit:3}];
+/* Easy songs are hidden for now: set hidden:false to bring them back */
+const LEVELS=[{k:'Starter',need:'2.6',unit:2},{k:'Easy',need:'3.5',unit:3,hidden:true}];
+const levelShown=k=>{const L=LEVELS.find(l=>l.k===k);return !!(L&&!L.hidden)};
 const levelOpen=k=>{const L=LEVELS.find(l=>l.k===k);return !!(store.unlockAll||(L&&isDone(L.need)))};
 /* the keyboard shows just the notes a song needs, at least 5 white keys */
 const songRange=seq=>{const ms=seq.map(x=>midi(x.n));let lo=Math.min(...ms),hi=Math.max(...ms);const white=m=>!nameOf(m).includes('#');
@@ -494,10 +496,10 @@ const songRange=seq=>{const ms=seq.map(x=>midi(x.n));let lo=Math.min(...ms),hi=M
   return{from:nameOf(lo),to:nameOf(hi)}};
 function viewSongs(){
   stage.innerHTML=`<div class="wrap"><div><p class="eyebrow">Songs</p><h2>Play along with the glowing keys</h2></div>
-  ${LEVELS.map(L=>{const open=levelOpen(L.k),ss=SONGS.map((g,i)=>({g,i})).filter(x=>x.g.level===L.k);
+  ${LEVELS.filter(L=>!L.hidden).map(L=>{const open=levelOpen(L.k),ss=SONGS.map((g,i)=>({g,i})).filter(x=>x.g.level===L.k);
     return`<section class="songlevel"><div class="ihead"><h3>${L.k} songs</h3><span class="ucount">${ss.length} songs</span>${open?'':`<p class="lockmsg">Finish Unit ${L.unit} in Learn to unlock these songs.</p>`}</div>
     <div class="grid">${ss.map(({g,i})=>`<button class="card${open?'':' locked'}" data-i="${i}" style="--c:${col(g.seq[0].n)}" ${open?'':'aria-disabled="true"'}><span class="num">\u266a</span><h3>${g.title}</h3><p>${g.type}</p><div class="meta"><span class="diff">${open?g.level:'Locked'}</span>${rate(store.best['song:'+g.id]||0)}</div></button>`).join('')}</div></section>`}).join('')}
-  <p class="lede">More songs, from Medium to Tricky, are coming in a later update.</p></div>`;
+  <p class="lede">More songs are coming in a later update.</p></div>`;
   stage.querySelectorAll('.card').forEach(c=>c.onclick=()=>{const i=+c.dataset.i;if(levelOpen(SONGS[i].level))openSong(i);else{c.classList.remove('nope');void c.offsetWidth;c.classList.add('nope')}});
 }
 
@@ -511,7 +513,7 @@ function openSong(idx){
   const bub=$('#bub');
   activity=runner(seq,(ok)=>{bubbles(bub,seq,activity.i);fb(ok?'':'Not quite. Find the glowing key.',ok?'':'no')},()=>{
     activity.locked=true;const m=activity.mistakes,st=m<=2?3:m<=6?2:1;award('song:'+g.id,st);
-    later(()=>celebrate({title:'You played it!',msg:m===0?'Not a single slip. Amazing!':`${m} little slip${m>1?'s':''}. Play again to win more stars.`,stars:st,again:()=>openSong(idx),next:SONGS[idx+1]&&levelOpen(SONGS[idx+1].level)?()=>openSong(idx+1):null}),500);
+    later(()=>celebrate({title:'You played it!',msg:m===0?'Not a single slip. Amazing!':`${m} little slip${m>1?'s':''}. Play again to win more stars.`,stars:st,again:()=>openSong(idx),next:SONGS[idx+1]&&levelShown(SONGS[idx+1].level)&&levelOpen(SONGS[idx+1].level)?()=>openSong(idx+1):null}),500);
   });
   bubbles(bub,seq,0);
   $('#listen').onclick=()=>{const sv=activity.i;playBack(seq,bub,{},g.bpm||100,()=>{bubbles(bub,seq,sv);glow()})};
@@ -1112,7 +1114,7 @@ function viewSettings(){
     <details><summary>Read the full privacy policy</summary><div class="policy">${PRIVACY_TEXT}</div></details>
     <p class="note">The same policy is online at <a href="${PRIVACY_URL}" target="_blank" rel="noopener">${PRIVACY_URL.replace('https://','')}</a>.</p></section>
   <section class="panel"><h3>About Little Keys</h3>
-    <dl class="about"><div><dt>Version</dt><dd>${APP_VERSION}</dd></div><div><dt>Course</dt><dd>${COURSE.length} lessons in ${UNITS.length} units</dd></div><div><dt>Songs</dt><dd>${SONGS.length}, all traditional or out of copyright</dd></div>${CONTACT_EMAIL?`<div><dt>Contact</dt><dd>${esc(CONTACT_EMAIL)}</dd></div>`:''}</dl>
+    <dl class="about"><div><dt>Version</dt><dd>${APP_VERSION}</dd></div><div><dt>Course</dt><dd>${COURSE.length} lessons in ${UNITS.length} units</dd></div><div><dt>Songs</dt><dd>${SONGS.filter(g=>levelShown(g.level)).length}, all traditional or out of copyright</dd></div>${CONTACT_EMAIL?`<div><dt>Contact</dt><dd>${esc(CONTACT_EMAIL)}</dd></div>`:''}</dl>
     <p class="note">Fonts: Baloo 2 and Atkinson Hyperlegible, used under the SIL Open Font License.</p></section>
   </div>`;
   const pick1=(id,fn)=>{const el=$('#'+id);el.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;fn(b.dataset.v);el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
