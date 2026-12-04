@@ -38,11 +38,11 @@ jobs:
           -c.appx.publisher="${{ secrets.MS_PUBLISHER }}"
           -c.appx.publisherDisplayName="${{ secrets.MS_PUBLISHER_DISPLAY_NAME }}"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: little-keys-windows-installer
           path: desktop/dist/*.exe
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: env.HAS_STORE_IDENTITY == 'true'
         with:
           name: little-keys-microsoft-store-appx
@@ -65,7 +65,7 @@ jobs:
       - run: npm ci
       - name: Build Mac app (.dmg, Apple silicon and Intel)
         run: npm run dist:mac
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: little-keys-mac-dmg
           path: desktop/dist/*.dmg
