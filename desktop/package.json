@@ -14,16 +14,24 @@
     "dist:mac": "npm run copy-web && electron-builder --mac dmg --universal --publish never"
   },
   "devDependencies": {
-    "electron": "44.9.3",
-    "electron-builder": "26.18.0"
+    "electron": "44.12.1",
+    "electron-builder": "26.18.1"
   },
   "build": {
     "appId": "app.littlekeys.piano",
     "productName": "Little Keys",
-    "copyright": "Copyright © 2026 Little Keys",
-    "files": ["main.js", "www/**/*"],
-    "directories": { "buildResources": "build", "output": "dist" },
-    "win": { "icon": "build/icon.png" },
+    "copyright": "Copyright \u00a9 2026 Little Keys",
+    "files": [
+      "main.js",
+      "www/**/*"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png"
+    },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
@@ -37,14 +45,33 @@
       "publisher": "CN=REPLACE_FROM_PARTNER_CENTER",
       "publisherDisplayName": "REPLACE_FROM_PARTNER_CENTER",
       "backgroundColor": "#1E2236",
-      "languages": ["en-GB", "en-US"],
+      "languages": [
+        "en-GB",
+        "en-US"
+      ],
       "artifactName": "LittleKeys-${version}.appx"
     },
     "mac": {
       "icon": "build/icon.png",
       "category": "public.app-category.education",
-      "target": ["dmg"]
+      "target": [
+        "dmg"
+      ]
     },
-    "dmg": { "artifactName": "LittleKeys-${version}.dmg" }
+    "dmg": {
+      "artifactName": "LittleKeys-${version}.dmg"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
+  },
+  "overrides": {
+    "tar": "8.1.2",
+    "minimatch@>=7.0.0 <11.0.8": "11.0.10"
   }
 }

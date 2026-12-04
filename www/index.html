@@ -2,6 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' file: data:; img-src 'self' file: data: blob:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>Little Keys</title>
@@ -336,7 +338,7 @@ const stage=$('#stage'), keysEl=$('#keys'), modal=$('#modal');
 
 /* ---------- saved progress & settings ---------- */
 const store={best:{},labels:true,sound:'piano',octaves:'auto'};
-try{Object.assign(store,JSON.parse(localStorage.getItem('littlekeys.v1')||'{}'))}catch(e){}
+try{const sv=JSON.parse(localStorage.getItem('littlekeys.v1')||'{}');if(sv&&typeof sv==='object')for(const k of Object.keys(sv))if(k!=='__proto__'&&k!=='constructor'&&k!=='prototype')store[k]=sv[k]}catch(e){}
 function save(){try{localStorage.setItem('littlekeys.v1',JSON.stringify(store))}catch(e){}}
 function award(id,s){if((store.best[id]||0)<s){store.best[id]=s;save()}updateStars()}
 function updateStars(){$('#starCount').textContent=Object.values(store.best).reduce((a,b)=>a+b,0)}
