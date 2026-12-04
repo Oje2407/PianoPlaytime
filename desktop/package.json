@@ -14,7 +14,7 @@
     "dist:mac": "npm run copy-web && electron-builder --mac dmg --universal --publish never"
   },
   "devDependencies": {
-    "electron": "44.12.1",
+    "electron": "45.5.0",
     "electron-builder": "26.18.1"
   },
   "build": {
